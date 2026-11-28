@@ -36,3 +36,4 @@ git-src
 .ccache
 .sccache
 .vscode*
+.omo/
