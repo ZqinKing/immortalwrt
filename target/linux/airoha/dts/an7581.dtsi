@@ -29,6 +29,14 @@
 			reg = <0x0 0x84000000 0x0 0xa00000>;
 		};
 
+		/* 64 KiB reserved for ramoops/pstore */
+		ramoops@86ff0000 {
+			no-map;
+			compatible = "ramoops";
+			reg = <0x0 0x86ff0000 0x0 0x10000>;
+			record-size = <0x1000>;
+		};
+
 		qdma0_buf: qdma0-buf@87000000 {
 			no-map;
 			reg = <0x0 0x87000000 0x0 0x2000000>;
@@ -135,6 +143,8 @@
 	};
 
 	cpufreq: cpufreq {
+		reg = <0x0 0x1fa20000 0x0 0x2c0>, <0x0 0x1efbe000 0x0 0x800>;
+		reg-names = "chip-scu", "mcucfg";
 		compatible = "airoha,en7581-cpufreq";
 
 		operating-points-v2 = <&cpu_smcc_opp_table>;
@@ -147,79 +157,83 @@
 		compatible = "operating-points-v2";
 		opp-shared;
 
-		opp-500000000 {
-			opp-hz = /bits/ 64 <500000000>;
-			required-opps = <&smcc_opp0>;
-		};
-
-		opp-550000000 {
-			opp-hz = /bits/ 64 <550000000>;
-			required-opps = <&smcc_opp1>;
-		};
-
-		opp-600000000 {
-			opp-hz = /bits/ 64 <600000000>;
-			required-opps = <&smcc_opp2>;
-		};
-
-		opp-650000000 {
-			opp-hz = /bits/ 64 <650000000>;
-			required-opps = <&smcc_opp3>;
-		};
-
 		opp-700000000 {
 			opp-hz = /bits/ 64 <700000000>;
-			required-opps = <&smcc_opp4>;
+			required-opps = <&smcc_opp0>;
 		};
 
 		opp-750000000 {
 			opp-hz = /bits/ 64 <750000000>;
-			required-opps = <&smcc_opp5>;
+			required-opps = <&smcc_opp1>;
 		};
 
 		opp-800000000 {
 			opp-hz = /bits/ 64 <800000000>;
-			required-opps = <&smcc_opp6>;
+			required-opps = <&smcc_opp2>;
 		};
 
 		opp-850000000 {
 			opp-hz = /bits/ 64 <850000000>;
-			required-opps = <&smcc_opp7>;
+			required-opps = <&smcc_opp3>;
 		};
 
 		opp-900000000 {
 			opp-hz = /bits/ 64 <900000000>;
-			required-opps = <&smcc_opp8>;
+			required-opps = <&smcc_opp4>;
 		};
 
 		opp-950000000 {
 			opp-hz = /bits/ 64 <950000000>;
-			required-opps = <&smcc_opp9>;
+			required-opps = <&smcc_opp5>;
 		};
 
 		opp-1000000000 {
 			opp-hz = /bits/ 64 <1000000000>;
-			required-opps = <&smcc_opp10>;
+			required-opps = <&smcc_opp6>;
 		};
 
 		opp-1050000000 {
 			opp-hz = /bits/ 64 <1050000000>;
-			required-opps = <&smcc_opp11>;
+			required-opps = <&smcc_opp7>;
 		};
 
 		opp-1100000000 {
 			opp-hz = /bits/ 64 <1100000000>;
-			required-opps = <&smcc_opp12>;
+			required-opps = <&smcc_opp8>;
 		};
 
 		opp-1150000000 {
 			opp-hz = /bits/ 64 <1150000000>;
-			required-opps = <&smcc_opp13>;
+			required-opps = <&smcc_opp9>;
 		};
 
 		opp-1200000000 {
 			opp-hz = /bits/ 64 <1200000000>;
+			required-opps = <&smcc_opp10>;
+		};
+
+		opp-1250000000 {
+			opp-hz = /bits/ 64 <1250000000>;
+			required-opps = <&smcc_opp11>;
+			turbo-mode;
+		};
+
+		opp-1300000000 {
+			opp-hz = /bits/ 64 <1300000000>;
+			required-opps = <&smcc_opp12>;
+			turbo-mode;
+		};
+
+		opp-1350000000 {
+			opp-hz = /bits/ 64 <1350000000>;
+			required-opps = <&smcc_opp13>;
+			turbo-mode;
+		};
+
+		opp-1400000000 {
+			opp-hz = /bits/ 64 <1400000000>;
 			required-opps = <&smcc_opp14>;
+			turbo-mode;
 		};
 	};
 
@@ -294,6 +308,11 @@
 			     <GIC_PPI 14 IRQ_TYPE_LEVEL_LOW>,
 			     <GIC_PPI 11 IRQ_TYPE_LEVEL_LOW>,
 			     <GIC_PPI 10 IRQ_TYPE_LEVEL_LOW>;
+	};
+
+	pmu {
+		compatible = "arm,cortex-a53-pmu";
+		interrupts = <GIC_PPI 7 IRQ_TYPE_LEVEL_LOW>;
 	};
 
 	thermal-zones {
@@ -405,18 +424,18 @@
 			reg-io-width = <4>;
 			reg-shift = <2>;
 			interrupts = <GIC_SPI 32 IRQ_TYPE_LEVEL_HIGH>;
-			clock-frequency = <7372800>;
+			clock-frequency = <20000000>;
 
 			status = "disabled";
 		};
 
 		hsuart3: serial@1fbe1000 {
-			compatible = "airoha,en7523-uart";
+			compatible = "airoha,en7523-hsuart";
 			reg = <0x0 0x1fbe1000 0x0 0x40>;
 			reg-io-width = <4>;
 			reg-shift = <2>;
 			interrupts = <GIC_SPI 54 IRQ_TYPE_LEVEL_HIGH>;
-			clock-frequency = <7372800>;
+			clock-frequency = <20000000>;
 
 			status = "disabled";
 		};
@@ -435,7 +454,7 @@
 			reg-io-width = <4>;
 			reg-shift = <2>;
 			interrupts = <GIC_SPI 61 IRQ_TYPE_LEVEL_HIGH>;
-			clock-frequency = <7372800>;
+			clock-frequency = <20000000>;
 
 			status = "disabled";
 		};
@@ -446,7 +465,7 @@
 			reg-io-width = <4>;
 			reg-shift = <2>;
 			interrupts = <GIC_SPI 18 IRQ_TYPE_LEVEL_HIGH>;
-			clock-frequency = <7372800>;
+			clock-frequency = <20000000>;
 
 			status = "disabled";
 		};
@@ -714,7 +733,7 @@
 			spi_nand: nand@0 {
 				compatible = "spi-nand";
 				reg = <0>;
-				spi-max-frequency = <50000000>;
+				spi-max-frequency = <33000000>;
 				spi-tx-bus-width = <1>;
 				spi-rx-bus-width = <2>;
 			};
