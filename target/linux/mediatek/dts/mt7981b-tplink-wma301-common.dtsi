@@ -84,6 +84,7 @@
 		#interrupt-cells = <1>;
 		interrupt-parent = <&pio>;
 		interrupts = <38 IRQ_TYPE_LEVEL_HIGH>;
+		mediatek,wan-port = <3>;
 	};
 };
 
