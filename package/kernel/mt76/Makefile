@@ -55,6 +55,7 @@ endef
 define KernelPackage/mt76-core
   $(KernelPackage/mt76-default)
   TITLE:=MediaTek MT76xx wireless driver
+  DEPENDS+=+TARGET_airoha_an7581:kmod-airoha-eth
   HIDDEN:=1
   FILES:=\
 	$(PKG_BUILD_DIR)/mt76.ko
@@ -323,7 +324,7 @@ define KernelPackage/mt7996e
   $(KernelPackage/mt76-default)
   TITLE:=MediaTek MT7996E wireless driver
   DEPENDS+=@PCI_SUPPORT +kmod-mt76-connac +kmod-hwmon-core +@DRIVER_11AX_SUPPORT \
-  	   +@KERNEL_RELAY +@DRIVER_11BE_SUPPORT
+  	   +@KERNEL_RELAY +@DRIVER_11BE_SUPPORT +kmod-nf-flow
   FILES:= $(PKG_BUILD_DIR)/mt7996/mt7996e.ko
   AUTOLOAD:=$(call AutoProbe,mt7996e)
 endef
